@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>Amigo Secreto — Organizador</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Amigo Secreto, início">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>amigo<span class="brand-accent">secreto</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="local-badge"><span aria-hidden="true"></span> Sessão local</span>
+        <button class="button button-quiet button-small" id="new-event" type="button" hidden>
+          Novo evento
+        </button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="intro">
+        <p class="eyebrow">ORGANIZE COM LEVEZA</p>
+        <h1>Um bom encontro<br><span>começa pelo sorteio.</span></h1>
+        <p class="intro-copy">Crie o evento, reúna as pessoas e deixe o resto com a gente.</p>
+      </section>
+
+      <nav class="stepper" aria-label="Etapas do evento">
+        <button class="stepper-item is-current" data-step="1" type="button">
+          <span class="step-number">01</span><span class="step-label">Evento</span>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="stepper-item" data-step="2" type="button" disabled>
+          <span class="step-number">02</span><span class="step-label">Pessoas</span>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="stepper-item" data-step="3" type="button" disabled>
+          <span class="step-number">03</span><span class="step-label">Regras</span>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="stepper-item" data-step="4" type="button" disabled>
+          <span class="step-number">04</span><span class="step-label">Sorteio</span>
+        </button>
+      </nav>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="wizard-card">
+        <section class="step-panel" data-panel="1">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ETAPA 1 DE 4</p>
+              <h2>Sobre o evento</h2>
+              <p>Conte o essencial para preparar o convite.</p>
+            </div>
+            <span class="heading-illustration" aria-hidden="true">✳</span>
+          </div>
+          <form id="event-form" class="form-grid">
+            <label class="field field-wide">
+              <span>Nome do evento</span>
+              <input name="title" maxlength="200" placeholder="Ex.: Amigo secreto da família" required>
+            </label>
+            <label class="field">
+              <span>Seu nome</span>
+              <input name="organizerName" maxlength="200" placeholder="Como podemos te chamar?" required>
+            </label>
+            <label class="field">
+              <span>Seu e-mail</span>
+              <input name="organizerContact" type="email" placeholder="voce@email.com" required>
+            </label>
+            <label class="field">
+              <span>Data do encontro</span>
+              <input name="eventDate" type="date" required>
+            </label>
+            <label class="field">
+              <span>Valor sugerido <small>(opcional)</small></span>
+              <input name="budgetInfo" maxlength="500" placeholder="Ex.: até R$ 80">
+            </label>
+            <div class="form-footer field-wide">
+              <span class="helper-text">Você poderá adicionar participantes na próxima etapa.</span>
+              <button class="button button-primary" type="submit">Criar evento <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </section>
+
+        <section class="step-panel" data-panel="2" hidden>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ETAPA 2 DE 4</p>
+              <h2>Quem vai participar?</h2>
+              <p>Adicione pelo menos 3 pessoas. O limite é de 50.</p>
+            </div>
+            <span id="participant-count" class="count-pill">0 / 50</span>
+          </div>
+          <form id="participant-form" class="form-grid participant-form">
+            <label class="field">
+              <span>Nome</span>
+              <input name="name" maxlength="200" placeholder="Nome da pessoa" required>
+            </label>
+            <label class="field">
+              <span>Canal de envio</span>
+              <select name="deliveryChannel">
+                <option value="email">E-mail</option>
+                <option value="whatsapp">WhatsApp</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Contato</span>
+              <input name="contactValue" type="email" placeholder="pessoa@email.com" required>
+            </label>
+            <label class="field field-wide">
+              <span>Ideia de presente <small>(opcional)</small></span>
+              <textarea name="wishlist" maxlength="2000" rows="2" placeholder="Tamanho, interesses ou uma dica..."></textarea>
+            </label>
+            <label class="field field-wide">
+              <span>Foto do participante <small>(opcional, até 5 MB)</small></span>
+              <input name="wishlistImage" type="file" accept="image/jpeg,image/png,image/webp">
+              <small class="helper-text">A foto será anexada ao e-mail enviado para quem tirar esta pessoa.</small>
+              <small id="participant-image-status" class="helper-text" hidden>Esta pessoa já tem uma foto. Selecione outra para substituí-la.</small>
+            </label>
+            <div class="form-footer field-wide">
+              <span class="helper-text">Os resultados são enviados individualmente.</span>
+              <div class="participant-form-actions">
+                <button class="button button-quiet" id="participant-edit-cancel" type="button" hidden>Cancelar edição</button>
+                <button class="button button-secondary" type="submit"><span id="participant-submit-label">Adicionar pessoa</span><span aria-hidden="true">+</span></button>
+              </div>
+            </div>
+          </form>
+          <div id="participant-list" class="people-list"></div>
+          <div class="wizard-footer">
+            <button class="button button-quiet" data-previous="1" type="button">← Voltar</button>
+            <button class="button button-primary" id="participants-next" data-next="3" type="button">Continuar para regras <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="step-panel" data-panel="3" hidden>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ETAPA 3 DE 4 · OPCIONAL</p>
+              <h2>Alguma combinação especial?</h2>
+              <p>Defina quem deve ou não deve tirar alguém.</p>
+            </div>
+            <span class="heading-illustration heading-illustration-soft" aria-hidden="true">↗</span>
+          </div>
+          <div class="rules-grid">
+            <form id="must-form" class="rule-card">
+              <span class="rule-icon rule-icon-green" aria-hidden="true">♡</span>
+              <h3>Quem tira quem</h3>
+              <p>Escolha uma combinação obrigatória.</p>
+              <div class="rule-fields">
+                <label class="field">
+                  <span>Esta pessoa tira</span>
+                  <select name="giverId" required></select>
+                </label>
+                <label class="field">
+                  <span>Esta pessoa</span>
+                  <select name="targetId" required></select>
+                </label>
+              </div>
+              <button class="button button-secondary button-full" type="submit">Adicionar combinação</button>
+              <div id="must-list" class="rule-list"></div>
+            </form>
+
+            <form id="cannot-form" class="rule-card">
+              <span class="rule-icon rule-icon-coral" aria-hidden="true">↔</span>
+              <h3>Não podem se tirar</h3>
+              <p>Útil para evitar combinações repetidas.</p>
+              <div class="rule-fields">
+                <label class="field">
+                  <span>Esta pessoa</span>
+                  <select name="giverId" required></select>
+                </label>
+                <label class="field">
+                  <span>Não tira</span>
+                  <select name="targetId" required></select>
+                </label>
+              </div>
+              <label class="checkbox-field">
+                <input name="bothWays" type="checkbox">
+                <span>Bloquear nos dois sentidos</span>
+              </label>
+              <button class="button button-secondary button-full" type="submit">Adicionar restrição</button>
+              <div id="cannot-list" class="rule-list"></div>
+            </form>
+          </div>
+          <div class="wizard-footer">
+            <button class="button button-quiet" data-previous="2" type="button">← Voltar</button>
+            <button class="button button-primary" data-next="4" type="button">Ir para o sorteio <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="step-panel" data-panel="4" hidden>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ETAPA 4 DE 4</p>
+              <h2 id="dashboard-title">Tudo pronto para sortear?</h2>
+              <p id="dashboard-subtitle">Revise as pessoas e faça o sorteio quando estiver tudo certo.</p>
+            </div>
+            <span class="heading-illustration" aria-hidden="true">✳</span>
+          </div>
+          <div id="dashboard" class="dashboard"></div>
+          <div class="wizard-footer">
+            <button class="button button-quiet" data-previous="3" type="button">← Voltar às regras</button>
+            <div class="dashboard-actions">
+              <button class="button button-quiet" id="redraw-button" type="button" hidden>Refazer sorteio</button>
+              <button class="button button-primary" id="draw-button" type="button">Realizar sorteio <span aria-hidden="true">→</span></button>
+              <button class="button button-primary" id="notify-button" type="button" hidden>Enviar resultados <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <p class="footer-note"><span aria-hidden="true">✦</span> Feito para compartilhar momentos, não dados. Esta versão funciona somente no seu computador.</p>
+    </main>
+
+    <dialog id="redraw-dialog" class="confirm-dialog">
+      <form method="dialog">
+        <p class="eyebrow">ATENÇÃO</p>
+        <h2>Refazer este sorteio?</h2>
+        <p>Os resultados atuais serão substituídos. Ninguém pode ter recebido o resultado. Esta ação não pode ser desfeita.</p>
+        <div class="dialog-actions">
+          <button class="button button-quiet" value="cancel">Manter sorteio</button>
+          <button class="button button-danger" id="confirm-redraw" value="confirm">Refazer sorteio</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="new-event-dialog" class="confirm-dialog">
+      <form method="dialog">
+        <p class="eyebrow">NOVO EVENTO</p>
+        <h2>Começar uma nova organização?</h2>
+        <p>O evento atual continuará salvo no banco de dados; você só vai iniciar uma nova sessão neste navegador.</p>
+        <div class="dialog-actions">
+          <button class="button button-quiet" value="cancel">Continuar aqui</button>
+          <button class="button button-primary" id="confirm-new-event" value="confirm">Novo evento</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
